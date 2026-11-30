@@ -85,42 +85,28 @@ Le operazioni di inserimento ed eliminazione dallo stack hanno dei nomi specific
 ```
 
 ### Chiamata a subroutine
-I linguaggi assembly prevedono istruzioni particolari per la chiamata a subroutine,
-normalmente queste istruzioni fanno alcune operazioni per preparare i registri
-all'esecuzione della subroutine.
+I linguaggi assembly prevedono istruzioni particolari per la chiamata a subroutine, normalmente queste istruzioni fanno alcune operazioni per preparare i registri all'esecuzione della subroutine.
 
-Chiamata a subroutine
-* Salva il valore attuale del *program counter* prima del salto. In questo modo, alla
-fine della subroutine, sarà possibile tornare "dove si era rimasti" (prima del salto).
-* Salva il valore dello stack pointer. In questo modo la subroutine può modificare
-lo stack pointer creando variabili o facendo a sua volte chiamate a subroutine.
-* Prepara nello stack i parametri della subroutine. In questo modo i *parametri formali*
-vengono riempiti con i valori dei *parametri attuali*.
+Chiamata a subroutine (`CALL`)
+* Salva il valore attuale del *program counter* prima del salto. In questo modo, alla fine della subroutine, sarà possibile tornare “dove si era rimasti” (prima del salto).
+* Salva il valore dello stack pointer. In questo modo la subroutine può modificare lo stack pointer creando variabili o facendo a sua volte chiamate a subroutine.
+* Prepara nello stack i parametri della subroutine. In questo modo i *parametri formali* vengono riempiti con i valori dei *parametri attuali*.
 
-Ritorno da subroutine
-* Ripristina il vecchio valore dello stack pointer. In questo modo sarà possibile
-riprendere l'esecuzione con lo stack come era prima della chiamata.
-* Scrive i risultati (parametri di uscita) in modo che siano a disposizione dopo
-che si ritorna all'esecuzione precedente.
-* Ripristina il valore del *program counter* così il prossimo ciclo fetch-and-execute
-recupera l'istruzione corretta (prima delle chiamata a subroutine).
+Ritorno da subroutine (`RET`)
+* Ripristina il vecchio valore dello stack pointer. In questo modo sarà possibile riprendere l'esecuzione con lo stack come era prima della chiamata.
+* Scrive i risultati (parametri di uscita) in modo che siano a disposizione dopo che si ritorna all'esecuzione precedente.
+* Ripristina il valore del *program counter* così il prossimo ciclo *fetch-and-execute* recupera l'istruzione corretta (prima delle chiamata a subroutine).
 
-Tutte le operazioni sopra coinvolgono lo stack e sono mostrate con un esempio nella figura
-qui sotto.
+Tutte le operazioni sopra coinvolgono lo stack e sono mostrate con un esempio nella figura qui sotto.
 
 ```{figure} /3/img/subroutine-stack.svg
 ```
 
-Nella precedente figura vediamo tre diversi "momenti" dell'esecuzione della
-subroutine `SQRT(x)` per il calcolo di \\(\sqrt{x}\\). In questa figura la
-memoria è divisa in *parole* perciò gli indirizzi sono tutti multipli di 4.
+Nella precedente figura vediamo tre diversi “momenti” dell'esecuzione della subroutine `SQRT(x)` per il calcolo di $\sqrt{x}$. In questa figura la memoria è divisa in *parole* di 32 bit perciò gli indirizzi sono tutti multipli di 4.
 
-1. *Prima della chiamata* lo stack è riempito fino alla parola `132`. Lo 
-stack pointer `SP` indica la prima parola di memoria che libera cioè la 
-`128`.
+1. *Prima della chiamata* lo stack è riempito fino alla parola `132`. Lo  stack pointer `SP` indica la prima parola di memoria libera, cioè la `128`.
 
-2. Durante l'esecuzione della subroutine (dopo l'istruzione `CALL`), nelle
-tre parole libere troviamo
+2. Durante l'esecuzione della subroutine (dopo l'istruzione `CALL`), nelle tre parole libere troviamo
     1. il valore del program counter `PC` prima della `CALL`
     2. il valore dello stack pointer `SP` prima della `CALL` (`128` nel nostro esempio)
     3. il parametro `x` della routine
@@ -128,24 +114,32 @@ tre parole libere troviamo
 3. Terminata l'esecuzione della subroutine (dopo l'istruzione `RET`), la situazione
 ritorna quella presente prima dell'esecuzione di `CALL` con la differenza che da
 qualche parte (all'indirizzo `128` puntato dallo `SP` nel nostro esempio) si
-trova il risultato \\(\sqrt{x}\\) della subroutine. Va tenuto presente che nell'esempio
+trova il risultato $\sqrt{x}$ della subroutine. Va tenuto presente che nell'esempio
 la parola `128` è considerata libera poiché `SP` indica sempre una parola libera.
 Il programmatore che volesse usare questo valore, deve prima portarlo in un registro
 o in un'altra zona di memoria (alcuni linguaggi usano dei registri prestabiliti
 per il risultato di una subroutine).
 
+:::{attention} Attenzione
+Non tutti i linguaggi assembly prevedono che le istruzioni di chiamata svolgano interamente la gestione dello stack. Ad esempio l'assembly RISC-V utilizza le istruzioni `jal` (jump-and-link) e `ret` (return) per la chiamata a subroutine ed il ritorno da subroutine, rispettivamente. Queste istruzioni gestiscono unicamente l'indirizzo di ritorno sul registro `ra` (return address). La gestione dello stack, quindi è interamente demandata al programmatore/compilatore.
+```mipsasm
+routine:
+    addi sp sp -4 # puts stack pointer forward 4 bytes
+    sw ra 4(sp) # puts the return address on the stack
+    ...
+    lw ra 4(sp) # reloads the return address in ra 
+    add sp sp 4 # repositions the stack pointer
+```
+:::
+
 ## Esempio di subroutine 
 
-Consideriamo ora un esempio di subroutine che, in Java, corrispondente ad un metodo con
-la seguente *firma*.
-
+Consideriamo ora un esempio di subroutine che, in Java, corrispondente ad un metodo con la seguente *firma*.
 ```java
 public int trova(int[] v, int k) 
 ```
 
-Questo metodo restituisce un `int` che rappresenta l'indice della posizione di `k`
-nell'array `v`. Se in `v` non esiste una posizione con il valore `k`, il metodo
-restituisce `-1`.
+Questo metodo restituisce un `int` che rappresenta l'indice della posizione di `k` nell'array `v`. Se in `v` non esiste una posizione con il valore `k`, il metodo restituisce `-1`.
 
 Notiamo che
 
@@ -154,23 +148,18 @@ Notiamo che
     2. il numero `k` da cercare
 * Il metodo restituisce un singolo valore di tipo `int`
 
-Supponiamo, inoltre, che il metodo `trova` utilizzi una sola variabile locale,
- che chiamiamo `y`, di tipo `int` dichiarata con una riga di codice simile
- a quella sotto
+Supponiamo, inoltre, che il metodo `trova` utilizzi una sola variabile locale, che chiamiamo `y`, di tipo `int` dichiarata con una riga di codice simile a quella sotto
 
 ```java
 int y = -1; // inizializzo la posizione
 ```
 
-I cambiamenti subiti dallo stack durante l'esecuzione del metodo `trova`, sono
-mostrati nell'immagine qui sotto
+I cambiamenti subiti dallo stack durante l'esecuzione del metodo `trova`, sono mostrati nell'immagine qui sotto
 
 ```{figure} /3/img/local-variable-stack.svg
 
 
-A differenza dell'immagine più in alto, notiamo che quando la variabile `y` viene
-dichiarata, questa viene posizionata sullo stack mentre `SP` viene ulteriormente
-decrementato come conseguenza.
+A differenza dell'immagine più in alto, notiamo che quando la variabile `y` viene dichiarata, questa viene posizionata sullo stack mentre `SP` viene ulteriormente decrementato come conseguenza.
 
 [^jalexplain]: Nell'assembly RISC-V, la chiamata a subroutine avviene mediante l'istruzione Jump-And-Link: `jal`. L'istruzione semplicemente opera un *salto incondizionato* all'istruzione che gli viene indicata, ma prima salva nel registro `ra` (Return AddresS) il valore attualmente presente nel Program Counter.
 
