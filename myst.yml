@@ -21,8 +21,10 @@ project:
           - file: 3/arch/von-neumann.md
           - file: 3/arch/ram.md
           - file: 3/arch/cpu.md
+          - file: 3/arch/io.md
           - file: 3/arch/riscv.md
           - file: 3/arch/subroutine.md
+          - file: 3/arch/interrupt.md
         - title: Reti
           file: 3/net/reti.md
         - title: Cybersecurity
