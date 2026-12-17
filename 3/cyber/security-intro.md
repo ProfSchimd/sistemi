@@ -43,7 +43,7 @@ Una **minaccia** (**threat**) è la possibilità che si portino a termine operaz
 
 Una minaccia rappresenta la *possibilità* che un'azione dannosa si compia, questo fatto introduce il concetto di **rischio** inteso come la *probabilità* che un evento si verifichi combinata con l'*impatto* che tale evento può causare. Possiamo indicare matematicamente questa relazione
 $$
-\textrm{Rischio} = \textrm{Impatto} \times \textrm{Danno}
+\textrm{Rischio} = \textrm{Impatto} \times \textrm{Probabilità}
 $$ 
 
 In ambito di *cybersecurity* (come in altri) una minaccia deve essere messa in relazione al rischio ad essa associato. Ad esempio il rischio che un telefono aziendale venga rubato o smarrito è *medio*, ma se tale furto non permette l'accesso ai dati al ladro (impatto basso), il rischio associato all'evento può risultare basso. 
@@ -94,8 +94,68 @@ Un intervento di **mitigazione** (**mitigation**) è una qualsiasi azione che ab
 La **superficie di attacco** (**attack surface**) è l'insieme di tutte le vulnerabilità che sono sfruttabili da un attaccante.
 :::
 
+## Ambiti di applicazione
+A cosa si applicano i principi di *cybersecurity*? In altre parole, di cosa dobbiamo preoccuparci quando parliamo di *cybersecurity*? Per individuare una risposta a queste domande definiamo gli **ambiti** (o **domini** – **domain**) di applicazione delle politiche e delle tecniche di cyber sicurezza.
+
+### Ambito dell'utente
+Qualsiasi **utente** abbia accesso all'infrastruttura e/o ai dati che si intendono proteggere è una potenziale vulnerabilità che può trasformarsi in una minaccia. Ad esempio, i dipendenti di un azienda che manipolano dati sensibili rappresentano un possibile punto di debolezza e possono essere presi di mira attraverso attacchi di **social engineering**.
+
+```{seealso} Social Engineering
+Con il termine **social engineering** si indicano quelle azioni che vengono compiute, tipicamente da attori malintenzionati, per mettere pressione o influenzare qualcuno di modo che questi compia operazioni dannose o comunichi informazioni riservate. Vediamo alcuni esempi per chiarire quali sono azioni di social engineering.
+- La maggior parte delle comunicazioni di *phishing*, ad esempio per convincere una persona a comunicare dati personali (numeri carta di credito, credenziali di accesso, ...).
+- Minacce di ritorsione o di possibile danno nel caso in cui non si svolgano le operazioni richieste dai malintenzionati.
+- Finte (anche con *deep fake* creati usando strumenti AI) conversazioni per l'aggiornamento di credenziali o di software.
+```
+
+I tipici problemi legati all'ambito dell'utente sono:
+- poca consapevolezza dei rischi legati alla sicurezza informatica;
+- inadeguate politiche di gestione degli asset aziendali;
+- utilizzo improprio dei sistemi da parte delle persone (software non sicuri, siti potenzialmente pericolosi, ...).
+
+```{attention} Formazione
+Una delle migliori armi per ridurre il rischio legato all'ambio dell'utente è la *formazione e informazione di {u}`tutto` il personale che ha accesso a sistemi e/o dati aziendali. Ogni organizzazione (azienda, ente, ...) dovrebbe predisporre un piano aggiornato di eventi di formazione obbligatoria sulla sicurezza informatica. Ovviamente, la formazione deve anche essere affiancata da una gestione attenta dei sistemi aziendali (antivirus, firewall, aggiornamento dei sistemi, ...).
+```
+
+### Ambito dei dispositivi
+Qualsiasi **dispositivo** con accesso a sistemi aziendali e/o dati sensibili rappresenta una potenziale vulnerabilità e va, quindi, adeguatamente gestito. Esempi di dispositivi sono le postazioni di lavoro, i server, i dispositivi personali che accedono ad asset aziendali.
+
+Esempi di minacce che si collocano nell'ambito dei dispositivi sono dovute a:
+- dispositivi non sorvegliati con accesso ad asset (esempio PC non bloccati);
+- chiavette USB infette collegate a dispositivi aziendali
+
+Le principali contromisure per ridurre i rischi nell'ambito dei dispositivi sono:
+- aggiornamento costante di tutti i dispositivi connessi ai sistemi aziendali;
+- politiche rigorose e stringenti di gestione dei dispositivi, anche personali;
+- formazione ed informazione del personale dipendente circa i rischi legati ad un uso incorretto dei dispositivi.
+
+### Ambito della rete e del cloud
+Qualsiasi dispositivo o applicazione connessa alla rete locale (LAN) oppure presente in *cloud* (privato o pubblico). Questo ambito include, quindi, tutti i dispositivi (finali o intermedi) che compongono l'*infrastruttura di rete* dell'organizzazione. Abbiamo qui raccolto sia gli elementi della *rete local* sia gli elementi del *cloud*. Va tuttavia ricordato che la gestione di questi due “sotto ambiti” è tipicamente diversa. Ad esempio, l'ambito LAN viene gestito dai tecnici presenti all'interno dell'organizzazione (dove normalmente sono fisicamente collocati tali dispositivi), mentre l'infrastruttura in *cloud* viene di norma gestita da terzi (ad esempio il fornitore del servizio cloud).
+
+Alcuni esempi di minacce sono:
+- accesso non autorizzato agli armadi (LAN);
+- errori nella configurazione dei firewall (LAN);
+- *port scan*[^portscan] non autorizzato (LAN e *cloud*);
+- *remote access control (RAC)* da parte di attori non autorizzati (*cloud*).
+
+Le principali contromisure da adottare per ridurre i rischi legati all'ambito della rete sono:
+- sistemi *firewall* per la messa in sicurezza delle reti (specialmente la LAN);
+- aggiornamento di tutti i sistemi;
+- *Intrusion Prevention System (IPS)* e *Intrusion Detection System (IDS)*.
+
+```{attention} Siamo costantemente sotto attacco
+L'aumento dei dispositivi connessi e la disponibilità per tutti di sistemi AI molto potenti hanno aumentato la superficie di attacco e reso alla portata di tutti la possibilità di sfruttare vulnerabilità presenti in tale superficie. Oggi non è ammissibile una politica di sicurezza basata sull'idea che i propri asset non sono di valore di sufficiente da giustificare lo sforzo che gli attaccanti devono compiere. Questo sforzo (di tempo e denaro) è diventato molto basso ed anche se il target ha un valore medio-basso, vale comunque la pena sferrare attacchi poco costosi per cercare guadagni facili. 
+
+Un esperto di *cybersecurity* è, quindi, una risorsa indispensabile e preziosa all'interno di una qualsiasi organizzazione, indipendentemente dalla dimensione. L'esperto deve individuare la migliore soluzione in termini di costo ed efficacia per la realtà specifica. Non infatti senso investire in sistemi avanzatissimi e costosi su una realtà molto piccola, dove, comunque, devono essere implementate misure di sicurezza adeguate.
+```
+
+### Ambito delle applicazioni
+
+---
+
 [^sensible]: I **dati sensibili** sono quei dati che appartengono ad una persona e che rappresentano informazioni importanti, tipicamente private. Dati sensibili sono nome, cognome, indirizzo numero di telefono, dati medici, dati di pagamento, ... 
 
 [^calamita]: Le calamità naturali sono eventi quali terremoti, alluvioni, incendi, ... Non sempre le calamità naturali sono fenomeni naturali, ad esempio un esempio potrebbe essere stato appiccato di proposito all'edificio o anche ad un bosco limitrofo.
 
 [^ransomware]: Il **ransomware** è un attacco informatico in cui attori malintenzionati riescono a rendere indisponibili i dati di un ente (ad esempio cifrandoli) chiedendo un riscatto (*ransom*) per la loro restituzione.
+
+[^portscan]: L'operazione di **port scan** permette di effettuare una ricognizione esaustiva dei servizi presenti in un *target*. Si tratta di una operazione semplice da svolgere, ma che può essere considerata contraria alla politica aziendale, quindi passibile di sanzione disciplinare, in casi estremi anche di licenziamento e procedimenti legali. Per questo motivo, prima di svolgere qualsiasi operazione di *port scan* bisogna assicurarsi che tale operazione sia autorizzata.
